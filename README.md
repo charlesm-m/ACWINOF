@@ -1,0 +1,2 @@
+# ACWINOF
+BETA 0.01
