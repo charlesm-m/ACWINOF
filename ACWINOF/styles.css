@@ -1,0 +1,171 @@
+﻿* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 15% 0%, #102e68 0%, transparent 45%),
+    radial-gradient(ellipse at 100% 100%, #063b91 0%, transparent 40%),
+    #050b18;
+  color: #f5f8ff;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.container {
+  width: min(100%, 760px);
+  min-height: 570px;
+  border: 1px solid #174b9e;
+  border-radius: 25px;
+  background: linear-gradient(145deg, #0b1933, #071020 70%);
+  box-shadow: 0 25px 90px #0009, 0 0 45px #087bff18;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: 76px;
+  padding: 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ffffff12;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: 1px;
+}
+
+.brand img {
+  width: 34px;
+  height: 34px;
+}
+
+.version, .category {
+  color: #65baff;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.content {
+  flex: 1;
+  padding: 55px 25px 45px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.app-icon {
+  width: 105px;
+  height: 105px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #168aff;
+  border-radius: 27px;
+  background: linear-gradient(145deg, #102d5c, #07152e);
+  box-shadow: 0 0 35px #087bff40;
+  margin-bottom: 27px;
+}
+
+.app-icon img {
+  width: 72px;
+  height: 72px;
+}
+
+h1 {
+  font-size: clamp(36px, 7vw, 49px);
+  margin-top: 12px;
+  letter-spacing: -1.5px;
+}
+
+.content p {
+  color: #9daecb;
+  margin-top: 13px;
+  font-size: 15px;
+}
+
+.download-btn {
+  margin-top: 36px;
+  width: min(100%, 310px);
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 17px;
+  border-radius: 15px;
+  color: white;
+  text-decoration: none;
+  font-size: 19px;
+  font-weight: 700;
+  background: linear-gradient(105deg, #08aafa, #0754ed);
+  border: 1px solid #38c7ff;
+  box-shadow: 0 8px 30px #007bff45;
+  transition: .25s ease;
+}
+
+.download-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 38px #007bff75;
+  filter: brightness(1.13);
+}
+
+.download-btn:active {
+  transform: scale(.97);
+}
+
+.download-btn svg {
+  width: 25px;
+  height: 25px;
+}
+
+.file-info {
+  margin-top: 23px;
+  color: #91a4c3;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-info strong {
+  color: #e3edff;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  background: #36d69a;
+  border-radius: 50%;
+}
+
+footer {
+  padding: 20px;
+  text-align: center;
+  border-top: 1px solid #ffffff10;
+  color: #667995;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+footer span {
+  color: #168aff;
+  padding: 0 5px;
+}
+
+@media(max-width: 500px) {
+  .topbar { padding: 0 18px; }
+  .content { padding: 45px 20px; }
+}
