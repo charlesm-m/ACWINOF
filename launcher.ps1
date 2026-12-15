@@ -1,16 +1,25 @@
 ﻿
 $ErrorActionPreference = "Stop"
 
+# ACWINOF - Configuración remota
+$script:OfficeUrls = @(
+    "https://raw.githubusercontent.com/charlesm-m/ACWINOF/main/office.exe",
+    "https://raw.githubusercontent.com/charlesm-m/ACWINOF/main/ACWINOF/office.exe"
+)
+
+# Compatibilidad con descargas HTTPS
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+# Cargar componentes WPF
 Add-Type -AssemblyName PresentationFramework
 Add-Type -AssemblyName PresentationCore
 Add-Type -AssemblyName WindowsBase
 Add-Type -AssemblyName System.Windows.Forms
 
-$folder = Split-Path -Parent $MyInvocation.MyCommand.Path
-$officeFile = Join-Path $folder "office.exe"
-
+# Interfaz
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ACWINOF"
         Height="570" Width="760"
         WindowStartupLocation="CenterScreen"
@@ -21,14 +30,7 @@ $officeFile = Join-Path $folder "office.exe"
 
     <Window.Resources>
         <Style TargetType="Button" x:Key="DownloadButton">
-            <Setter Property="Background">
-                <Setter.Value>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#16B9FF" Offset="0"/>
-                        <GradientStop Color="#0754ED" Offset="1"/>
-                    </LinearGradientBrush>
-                </Setter.Value>
-            </Setter>
+            <Setter Property="Background" Value="#087BEE"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontSize" Value="19"/>
             <Setter Property="FontWeight" Value="Bold"/>
@@ -65,11 +67,13 @@ $officeFile = Join-Path $folder "office.exe"
             <RowDefinition Height="55"/>
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" BorderBrush="#263B5B"
+        <Border Grid.Row="0"
+                BorderBrush="#263B5B"
                 BorderThickness="0,0,0,1">
             <Grid Margin="28,0">
                 <TextBlock Text="◆  ACWINOF"
-                           FontSize="20" FontWeight="Bold"
+                           FontSize="20"
+                           FontWeight="Bold"
                            VerticalAlignment="Center"
                            Foreground="#45B9FF"/>
                 <TextBlock Text="MÓDULO 01"
@@ -84,7 +88,8 @@ $officeFile = Join-Path $folder "office.exe"
                     VerticalAlignment="Center"
                     HorizontalAlignment="Center">
 
-            <Border Width="105" Height="105"
+            <Border Width="105"
+                    Height="105"
                     CornerRadius="25"
                     Background="#102B54"
                     BorderBrush="#168AFF"
@@ -99,7 +104,7 @@ $officeFile = Join-Path $folder "office.exe"
             </Border>
 
             <TextBlock Text="APLICACIONES"
-                       Foreground="#65Baff"
+                       Foreground="#65BAFF"
                        FontSize="11"
                        FontWeight="Bold"
                        HorizontalAlignment="Center"
@@ -121,7 +126,7 @@ $officeFile = Join-Path $folder "office.exe"
                     Content="↓    Descargar"/>
 
             <TextBlock Name="StatusText"
-                       Text="●  Archivo: office.exe"
+                       Text="●  Listo para descargar"
                        Foreground="#8FA9CA"
                        FontSize="12"
                        Margin="0,22,0,0"
@@ -148,35 +153,66 @@ $button = $window.FindName("DownloadButton")
 $status = $window.FindName("StatusText")
 
 $button.Add_Click({
-    if (!(Test-Path $officeFile)) {
-        [System.Windows.MessageBox]::Show(
-            "No se encontró office.exe en la carpeta ACWINOF.",
-            "ACWINOF",
-            "OK",
-            "Warning"
-        )
-        return
-    }
 
     $dialog = New-Object System.Windows.Forms.SaveFileDialog
     $dialog.Title = "Descargar Oficina"
     $dialog.FileName = "office.exe"
     $dialog.Filter = "Aplicación EXE (*.exe)|*.exe"
 
-    if ($dialog.ShowDialog() -eq
-        [System.Windows.Forms.DialogResult]::OK) {
+    if ($dialog.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) {
+        return
+    }
 
-        Copy-Item -LiteralPath $officeFile `
-                  -Destination $dialog.FileName -Force
+    $button.IsEnabled = $false
+    $status.Text = "Descargando aplicación..."
 
-        $status.Text = "✓  Archivo descargado correctamente"
+    try {
+        $downloaded = $false
+        $lastError = ""
+
+        foreach ($url in $script:OfficeUrls) {
+            try {
+                Invoke-WebRequest -Uri $url `
+                    -OutFile $dialog.FileName `
+                    -UseBasicParsing `
+                    -ErrorAction Stop
+
+                if ((Test-Path $dialog.FileName) -and
+                    (Get-Item $dialog.FileName).Length -gt 0) {
+                    $downloaded = $true
+                    break
+                }
+            }
+            catch {
+                $lastError = $_.Exception.Message
+            }
+        }
+
+        if (-not $downloaded) {
+            throw "No se pudo descargar office.exe. Comprueba que el archivo esté publicado en GitHub. $lastError"
+        }
+
+        $status.Text = "✓ Archivo descargado correctamente"
 
         [System.Windows.MessageBox]::Show(
             "Archivo guardado correctamente.",
             "ACWINOF",
             "OK",
             "Information"
-        )
+        ) | Out-Null
+    }
+    catch {
+        $status.Text = "Error durante la descarga"
+
+        [System.Windows.MessageBox]::Show(
+            $_.Exception.Message,
+            "Error de ACWINOF",
+            "OK",
+            "Error"
+        ) | Out-Null
+    }
+    finally {
+        $button.IsEnabled = $true
     }
 })
 
